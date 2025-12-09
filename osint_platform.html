@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Military OSINT Intelligence Platform</title>
+    <style>
+        :root {
+            --color-primary: #1e3a5f;
+            --color-primary-hover: #152a48;
+            --color-secondary: #d32f2f;
+            --color-success: #2e7d32;
+            --color-warning: #f57c00;
+            --color-critical: #c62828;
+            --color-bg-primary: #0f1419;
+            --color-bg-secondary: #1a1f2e;
+            --color-bg-tertiary: #252d3d;
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #b0bec5;
+            --color-border: #37474f;
+            --color-accent: #00bcd4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 14px;
+        }
+
+        body {
+            font-family: 'Courier New', 'Consolas', 'Monaco', monospace;
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, #1a2332 100%);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+            border-bottom: 2px solid var(--color-accent);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: var(--color-accent);
+            text-shadow: 0 0 20px rgba(0, 188, 212, 0.3);
+            font-weight: bold;
+        }
+
+        header p {
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .classification-badge {
+            display: inline-block;
+            background: var(--color-secondary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .card {
+            background: var(--color-bg-secondary);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--color-border);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .card h2 {
+            color: var(--color-accent);
+            margin-bottom: 16px;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .form-group label {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 200px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: 8px;
+        }
+
+        .form-group label span {
+            font-size: 0.85rem;
+            color: var(--color-accent);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+            background: var(--color-bg-primary);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 150px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary), #2c5aa0);
+            color: white;
+            border: 1px solid var(--color-accent);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--color-primary-hover), #1f4777);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-tertiary);
+            color: var(--color-accent);
+            border: 1px solid var(--color-accent);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-border);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 24px;
+            color: var(--color-text-secondary);
+        }
+
+        .spinner {
+            border: 3px solid var(--color-border);
+            border-top: 3px solid var(--color-accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: rgba(0, 188, 212, 0.1);
+            border: 1px solid var(--color-accent);
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: var(--color-accent);
+        }
+
+        .error-box {
+            background: rgba(198, 40, 40, 0.1);
+            border: 1px solid var(--color-critical);
+            border-radius: 4px;
+            padding: 16px;
+            color: #ff6b6b;
+            margin-bottom: 16px;
+            animation: shake 0.5s ease-out;
+        }
+
+        .success-box {
+            background: rgba(46, 125, 50, 0.1);
+            border: 1px solid var(--color-success);
+            border-radius: 4px;
+            padding: 16px;
+            color: #66bb6a;
+            margin-bottom: 16px;
+        }
+
+        .intelligence-report {
+            background: var(--color-bg-tertiary);
+            border: 2px solid var(--color-accent);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .report-header {
+            border-bottom: 2px solid var(--color-accent);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .report-title {
+            font-size: 1.2rem;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .report-profile {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            margin-top: 6px;
+        }
+
+        .post-count {
+            font-size: 0.85rem;
+            color: var(--color-warning);
+            margin-top: 4px;
+        }
+
+        .executive-summary {
+            background: var(--color-bg-primary);
+            border-left: 3px solid var(--color-accent);
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 4px;
+        }
+
+        .section-title {
+            color: var(--color-accent);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .finding-item {
+            background: var(--color-bg-primary);
+            border-left: 3px solid var(--color-secondary);
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .threat-level {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .threat-critical {
+            background: var(--color-critical);
+            color: white;
+        }
+
+        .threat-high {
+            background: var(--color-secondary);
+            color: white;
+        }
+
+        .threat-medium {
+            background: var(--color-warning);
+            color: white;
+        }
+
+        .threat-low {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .original-posts {
+            background: var(--color-bg-primary);
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .original-posts-title {
+            color: var(--color-accent);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .post-item {
+            background: var(--color-bg-secondary);
+            border-left: 2px solid var(--color-accent);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .post-date {
+            color: var(--color-text-secondary);
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .settings-hint {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-group {
+                flex-direction: column;
+            }
+
+            button {
+                min-width: auto;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛰️ MILITARY OSINT INTELLIGENCE PLATFORM</h1>
+            <p>Open Source Intelligence Gathering & Analysis System</p>
+            <div class="classification-badge">UNCLASSIFIED</div>
+        </header>
+
+        <div class="card">
+            <h2>⚙️ Configuration & Parameters</h2>
+            
+            <div class="info-box">
+                ⚠️ Backend Required: Ensure Flask backend is running at the configured URL for data collection.
+            </div>
+
+            <div class="form-group" style="flex-direction: column;">
+                <label>
+                    <span>Backend Server URL</span>
+                    <input type="text" id="backendUrl" placeholder="http://localhost:5000" value="http://localhost:5000">
+                    <div class="settings-hint">Set to your Railway deployment URL or local Flask server</div>
+                </label>
+            </div>
+
+            <h2 style="margin-top: 24px;">📍 Intelligence Parameters</h2>
+
+            <div class="form-group">
+                <label>
+                    <span>Target Country</span>
+                    <select id="country" onchange="updateCountryInfo()">
+                        <option value="">-- Select Target Country --</option>
+                        <option value="India">India</option>
+                        <option value="China">China</option>
+                        <option value="Pakistan">Pakistan</option>
+                        <option value="Russia">Russia</option>
+                        <option value="US">United States</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="Japan">Japan</option>
+                        <option value="South Korea">South Korea</option>
+                        <option value="Israel">Israel</option>
+                        <option value="Iran">Iran</option>
+                        <option value="EU">European Union</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Data Source Platform</span>
+                    <select id="platform">
+                        <option value="twitter">Twitter (X)</option>
+                        <option value="weibo">Weibo (Chinese Source)</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <span>Analysis Time Range</span>
+                    <select id="timeRange">
+                        <option value="1">Last 24 Hours</option>
+                        <option value="3">Last 3 Days</option>
+                        <option value="7" selected>Last 7 Days</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="form-group" style="flex-direction: column;">
+                <label>
+                    <span>Source Profiles (Intelligence Accounts)</span>
+                    <textarea id="profileUrls" placeholder="GajrajCorps_IA&#10;@DefenseAnalyst&#10;@MilitaryNews&#10;https://weibo.com/user123" style="min-height: 120px;"></textarea>
+                    <div class="settings-hint">Enter Twitter handles, URLs, or Weibo profiles (one per line) - Use verified military/defense accounts</div>
+                </label>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="launchIntelligenceGather()" id="fetchBtn">🔍 INITIATE INTELLIGENCE GATHERING</button>
+                <button class="btn-secondary" onclick="clearResults()">CLEAR RESULTS</button>
+            </div>
+        </div>
+
+        <div id="messagesContainer"></div>
+
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        const OSINT_ENDPOINT = '/api/osint/analyze';
+
+        async function updateCountryInfo() {
+            const country = document.getElementById('country').value;
+            if (country) {
+                console.log('Intelligence target set to:', country);
+            }
+        }
+
+        async function launchIntelligenceGather() {
+            const profileUrls = document.getElementById('profileUrls').value.trim().split('\n').filter(p => p.trim());
+            const country = document.getElementById('country').value.trim();
+            const platform = document.getElementById('platform').value;
+            const timeRange = parseInt(document.getElementById('timeRange').value);
+            const backendUrl = document.getElementById('backendUrl').value.trim();
+
+            if (!country) {
+                showError('ERROR: Target country must be specified for OSINT analysis');
+                return;
+            }
+
+            if (profileUrls.length === 0) {
+                showError('ERROR: At least one source profile is required');
+                return;
+            }
+
+            const fetchBtn = document.getElementById('fetchBtn');
+            const messagesDiv = document.getElementById('messagesContainer');
+            messagesDiv.innerHTML = '';
+
+            fetchBtn.disabled = true;
+            const resultsDiv = document.getElementById('resultsContainer');
+            resultsDiv.innerHTML = '<div class="loading"><div class="spinner"></div>INITIATING INTELLIGENCE COLLECTION...<br>Scanning ' + profileUrls.length + ' source(s) for ' + country + '-related activity</div>';
+
+            try {
+                const payload = {
+                    platform: platform,
+                    country: country,
+                    profiles: profileUrls,
+                    time_range_days: timeRange
+                };
+
+                const fullUrl = `${backendUrl}${OSINT_ENDPOINT}`;
+                
+                const response = await fetch(fullUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayIntelligenceReport(data);
+            } catch (error) {
+                showError(`COLLECTION ERROR: ${error.message}<br><br>Verify backend connectivity at:<br><code>${backendUrl}</code>`);
+                resultsDiv.innerHTML = '';
+            } finally {
+                fetchBtn.disabled = false;
+            }
+        }
+
+        function displayIntelligenceReport(data) {
+            const resultsDiv = document.getElementById('resultsContainer');
+            resultsDiv.innerHTML = '';
+
+            if (!data.results || data.results.length === 0) {
+                resultsDiv.innerHTML = '<div class="empty-state"><p>NO INTELLIGENCE COLLECTED</p></div>';
+                return;
+            }
+
+            const reportTime = new Date(data.timestamp).toLocaleString();
+            const title = document.createElement('h2');
+            title.innerHTML = `📋 INTELLIGENCE ANALYSIS REPORT<br><span style="font-size: 0.8rem; color: var(--color-text-secondary);">Target: ${data.country} | Platform: ${data.platform.toUpperCase()} | Period: ${data.time_range_days} Day(s) | Generated: ${reportTime}</span>`;
+            title.style.marginBottom = '20px';
+            title.style.color = 'var(--color-accent)';
+            title.style.textTransform = 'uppercase';
+            title.style.letterSpacing = '1px';
+            resultsDiv.appendChild(title);
+
+            data.results.forEach((result, index) => {
+                const report = document.createElement('div');
+                report.className = 'intelligence-report';
+
+                const header = document.createElement('div');
+                header.className = 'report-header';
+                
+                let profileDisplay = result.profile;
+                if (result.profile.includes('/')) {
+                    const parts = result.profile.split('/');
+                    profileDisplay = parts[parts.length - 1];
+                }
+
+                header.innerHTML = `
+                    <div class="report-title">SOURCE: ${profileDisplay}</div>
+                    <div class="report-profile">Profile: ${result.profile}</div>
+                    <div class="post-count">Total Posts Scanned: ${result.posts_count} | Relevant Posts: ${result.relevant_posts_count}</div>
+                `;
+                report.appendChild(header);
+
+                if (result.error) {
+                    const errorEl = document.createElement('div');
+                    errorEl.className = 'error-box';
+                    errorEl.textContent = `COLLECTION FAILED: ${result.error}`;
+                    report.appendChild(errorEl);
+                    resultsDiv.appendChild(report);
+                    return;
+                }
+
+                if (!result.posts || result.posts.length === 0) {
+                    const noDataEl = document.createElement('div');
+                    noDataEl.className = 'info-box';
+                    noDataEl.textContent = `No ${data.country}-related intelligence found in this source`;
+                    report.appendChild(noDataEl);
+                    resultsDiv.appendChild(report);
+                    return;
+                }
+
+                // Display analysis
+                if (result.analysis) {
+                    const analysis = result.analysis;
+
+                    // Executive Summary
+                    const summaryEl = document.createElement('div');
+                    summaryEl.className = 'executive-summary';
+                    summaryEl.innerHTML = `
+                        <div style="color: var(--color-accent); font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">EXECUTIVE SUMMARY</div>
+                        <div>${escapeHtml(analysis.executive_summary || 'No summary available')}</div>
+                    `;
+                    report.appendChild(summaryEl);
+
+                    // Major Findings
+                    const findings = analysis.major_findings || {};
+
+                    // Military Developments
+                    if (findings.military_developments && findings.military_developments.length > 0) {
+                        const devSection = document.createElement('div');
+                        devSection.innerHTML = '<div class="section-title">🎖️ MILITARY DEVELOPMENTS</div>';
+                        findings.military_developments.forEach(dev => {
+                            const item = document.createElement('div');
+                            item.className = 'finding-item';
+                            item.textContent = dev;
+                            devSection.appendChild(item);
+                        });
+                        report.appendChild(devSection);
+                    }
+
+                    // Country Implications
+                    if (findings.country_implications && findings.country_implications.length > 0) {
+                        const implSection = document.createElement('div');
+                        implSection.innerHTML = `<div class="section-title">🚩 IMPLICATIONS FOR ${data.country.toUpperCase()}</div>`;
+                        findings.country_implications.forEach(impl => {
+                            const item = document.createElement('div');
+                            item.className = 'finding-item';
+                            item.innerHTML = `<span style="color: var(--color-warning);">●</span> ${escapeHtml(impl)}`;
+                            implSection.appendChild(item);
+                        });
+                        report.appendChild(implSection);
+                    }
+
+                    // Threat Assessment
+                    if (findings.threat_assessment) {
+                        const threatEl = document.createElement('div');
+                        const threatLevel = (findings.threat_assessment.level || 'UNASSESSED').toUpperCase();
+                        let threatClass = 'threat-low';
+                        if (threatLevel === 'CRITICAL') threatClass = 'threat-critical';
+                        else if (threatLevel === 'HIGH') threatClass = 'threat-high';
+                        else if (threatLevel === 'MEDIUM') threatClass = 'threat-medium';
+
+                        threatEl.innerHTML = `
+                            <div class="section-title">⚠️ THREAT ASSESSMENT</div>
+                            <div class="threat-level ${threatClass}">${threatLevel}</div>
+                            <div style="color: var(--color-text-secondary); font-size: 0.9rem; line-height: 1.5;">${escapeHtml(findings.threat_assessment.rationale || '')}</div>
+                        `;
+                        report.appendChild(threatEl);
+                    }
+
+                    // Strategic Significance
+                    if (findings.strategic_significance) {
+                        const stratEl = document.createElement('div');
+                        stratEl.innerHTML = `
+                            <div class="section-title">🌍 STRATEGIC SIGNIFICANCE</div>
+                            <div style="color: var(--color-text-secondary); font-size: 0.9rem; line-height: 1.5; background: var(--color-bg-primary); padding: 10px; border-radius: 4px;">${escapeHtml(findings.strategic_significance)}</div>
+                        `;
+                        report.appendChild(stratEl);
+                    }
+
+                    // Source Credibility
+                    if (findings.source_credibility) {
+                        const credEl = document.createElement('div');
+                        credEl.innerHTML = `
+                            <div class="section-title">🔐 SOURCE CREDIBILITY ASSESSMENT</div>
+                            <div style="color: var(--color-text-secondary); font-size: 0.9rem; line-height: 1.5; background: var(--color-bg-primary); padding: 10px; border-radius: 4px;">${escapeHtml(findings.source_credibility)}</div>
+                        `;
+                        report.appendChild(credEl);
+                    }
+                }
+
+                // Original Posts
+                if (result.posts.length > 0) {
+                    const postsSection = document.createElement('div');
+                    postsSection.className = 'original-posts';
+                    postsSection.innerHTML = `<div class="original-posts-title">📄 SOURCE MATERIAL (${result.posts.length} Post${result.posts.length > 1 ? 's' : ''})</div>`;
+                    
+                    result.posts.forEach(post => {
+                        const postEl = document.createElement('div');
+                        postEl.className = 'post-item';
+                        postEl.innerHTML = `
+                            <div class="post-date">${formatDate(post.date)}</div>
+                            <div>${escapeHtml(post.text)}</div>
+                        `;
+                        postsSection.appendChild(postEl);
+                    });
+                    
+                    report.appendChild(postsSection);
+                }
+
+                resultsDiv.appendChild(report);
+            });
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown date';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            } catch {
+                return dateString;
+            }
+        }
+
+        function showError(message) {
+            const messagesDiv = document.getElementById('messagesContainer');
+            const errorBox = document.createElement('div');
+            errorBox.className = 'error-box';
+            errorBox.innerHTML = message;
+            messagesDiv.appendChild(errorBox);
+        }
+
+        function clearResults() {
+            document.getElementById('resultsContainer').innerHTML = '';
+            document.getElementById('messagesContainer').innerHTML = '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
